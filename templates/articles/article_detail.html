@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ article.title }} - {{ user.blog_setting.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/markdown.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <!-- 文章内容 -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <h1 class="card-title text-center mb-4">{{ article.title }}</h1>
+                <div class="text-muted text-center mb-4">
+                    <span>作者：{{ article.user.username }}</span> |
+                    <span>发布时间：{{ article.created_at|date:"Y-m-d H:i" }}</span> |
+                    <span>更新时间：{{ article.updated_at|date:"Y-m-d H:i" }}</span> |
+                    <span>阅读量：{{ article.view_count }}</span> |
+                    <span>点赞数：{{ article.like_count }}</span>
+                </div>
+                <div class="mb-4 text-center">
+                    <span class="badge bg-secondary fs-6">{{ article.category.name|default:"未分类" }}</span>
+                    {% for tag in article.tags.all %}
+                        <span class="badge bg-primary fs-6">{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+                <div class="markdown-content mb-4">
+                    <!-- Markdown渲染内容 -->
+                    {{ article.content|safe }}
+                </div>
+                <!-- 社交分享 -->
+                <div class="d-flex gap-2 mb-4">
+                    <button class="btn btn-outline-primary" id="weibo-share">分享到微博</button>
+                    <button class="btn btn-outline-success" id="wechat-share">分享到微信</button>
+                </div>
+                {% if user == article.user %}
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'articles:update' article.pk %}" class="btn btn-outline-secondary">编辑文章</a>
+                        <a href="{% url 'articles:delete' article.pk %}" class="btn btn-outline-danger">删除文章</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 评论区 -->
+        {% include 'comments/comment_list.html' %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/markdown.js' %}"></script>
+<script src="{% static 'js/comment.js' %}"></script>
+{% endblock %}

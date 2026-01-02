@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}标签管理 - 我的博客{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">标签管理</h4>
+                <a href="{% url 'articles:tag_create' %}" class="btn btn-light btn-sm">添加标签</a>
+            </div>
+            <div class="card-body">
+                {% if tags %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>标签名称</th>
+                                    <th>文章数量</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tag in tags %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'articles:tag_filter' tag.id %}" class="text-decoration-none">
+                                                {{ tag.name }}
+                                            </a>
+                                        </td>
+                                        <td>{{ tag.articles.count }}</td>
+                                        <td>{{ tag.created_at|date:"Y-m-d H:i" }}</td>
+                                        <td>
+                                            <div class="d-flex gap-2">
+                                                <a href="{% url 'articles:tag_update' tag.pk %}" class="btn btn-sm btn-outline-secondary">编辑</a>
+                                                <a href="{% url 'articles:tag_delete' tag.pk %}" class="btn btn-sm btn-outline-danger">删除</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info text-center">
+                        暂无标签，点击<a href="{% url 'articles:tag_create' %}" class="alert-link">添加标签</a>创建第一个标签吧！
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'articles:list' %}" class="btn btn-outline-primary">返回文章列表</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

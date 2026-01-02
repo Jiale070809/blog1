@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if is_draft %}草稿箱{% elif current_category %}{{ current_category.name }}{% elif current_tag %}{{ current_tag.name }}{% else %}首页{% endif %} - {{ user.blog_setting.title }}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2 class="mb-4">
+            {% if is_draft %}我的草稿{% elif current_category %}{{ current_category.name }}分类文章{% elif current_tag %}{{ current_tag.name }}标签文章{% else %}最新文章{% endif %}
+        </h2>
+        {% if articles %}
+            {% for article in articles %}
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <a href="{% url 'articles:detail' article.pk %}" class="text-decoration-none text-dark">
+                                {{ article.title }}
+                            </a>
+                        </h3>
+                        <div class="text-muted small mb-2">
+                            <span>作者：{{ article.user.username }}</span> |
+                            <span>发布时间：{{ article.created_at|date:"Y-m-d H:i" }}</span> |
+                            <span>阅读量：{{ article.view_count }}</span> |
+                            <span>点赞数：{{ article.like_count }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="badge bg-secondary">{{ article.category.name|default:"未分类" }}</span>
+                            {% for tag in article.tags.all %}
+                                <span class="badge bg-primary">{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                        <p class="card-text">{{ article.excerpt|default:article.content|truncatechars:200 }}</p>
+                        <a href="{% url 'articles:detail' article.pk %}" class="btn btn-outline-primary">阅读全文</a>
+                        {% if user == article.user %}
+                            <div class="mt-2">
+                                <a href="{% url 'articles:update' article.pk %}" class="btn btn-sm btn-outline-secondary">编辑</a>
+                                <a href="{% url 'articles:delete' article.pk %}" class="btn btn-sm btn-outline-danger">删除</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">暂无文章</div>
+        {% endif %}
+
+        <!-- 分页 -->
+        {% include 'includes/pagination.html' %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">文章管理</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'articles:create' %}" class="btn btn-primary w-100 mb-2">写文章</a>
+                <a href="{% url 'articles:category_list' %}" class="btn btn-secondary w-100 mb-2">管理分类</a>
+                <a href="{% url 'articles:tag_list' %}" class="btn btn-secondary w-100">管理标签</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">热门标签</h5>
+            </div>
+            <div class="card-body">
+                {% if user.tags.all %}
+                    {% for tag in user.tags.all %}
+                        <a href="{% url 'articles:tag_filter' tag.pk %}" class="badge bg-primary m-1">{{ tag.name }}</a>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">暂无标签</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

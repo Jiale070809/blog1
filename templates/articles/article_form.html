@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}编辑文章{% else %}创建文章{% endif %} - 我的博客{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'plugins/editormd/css/editormd.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">{% if form.instance.pk %}编辑文章{% else %}创建文章{% endif %}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        {% if field.name != 'content' %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                {{ field|add_class:"form-control" }}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <!-- Markdown编辑器 -->
+                    <div class="mb-3">
+                        <label for="id_content" class="form-label">文章内容（支持Markdown）</label>
+                        <div id="editormd-container">
+                            <textarea id="id_content" name="content" style="display: none;">{{ form.instance.content|default:'' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_published" id="is_published" {% if form.instance.is_published %}checked{% endif %}>
+                        <label class="form-check-label" for="is_published">发布文章（取消则保存为草稿）</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">保存</button>
+                        <a href="{% url 'articles:list' %}" class="btn btn-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'plugins/editormd/editormd.min.js' %}"></script>
+<script>
+    $(function() {
+        var editor = editormd("editormd-container", {
+            path: "{% static 'plugins/editormd/lib/' %}",
+            width: "100%",
+            height: 600,
+            toolbarIcons: "full",
+            imageUpload: true,
+            imageFormats: ["jpg", "jpeg", "png", "gif", "bmp"],
+            imageUploadURL: "{% url 'articles:upload_image' %}",
+            markdown: $("#id_content").val(),
+            saveHTMLToTextarea: true
+        });
+    });
+</script>
+{% endblock %}
