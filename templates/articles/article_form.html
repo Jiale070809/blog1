@@ -58,16 +58,17 @@
                         {% endif %}
                     {% endfor %}
 
-                    <!-- Markdown编辑器（单独处理content字段） -->
-                    <div class="mb-3">
-                        <label for="id_content" class="form-label fw-semibold">文章内容（支持Markdown）</label>
-                        <div id="editormd-container">
-                            <textarea id="id_content" name="content" style="display: none;">{{ form.instance.content|default:'' }}</textarea>
-                        </div>
-                        {% if form.content.errors %}
-                            <div class="form-error">{{ form.content.errors.0 }}</div>
-                        {% endif %}
-                    </div>
+                    <!-- 替换原Markdown编辑器部分 -->
+    <div class="mb-3">
+        <label for="id_content" class="form-label fw-semibold">文章内容</label>
+        <!-- 普通文本域，支持手动输入Markdown -->
+        <textarea name="content" id="id_content" class="form-control" rows="15" placeholder="请输入文章内容（支持Markdown格式）...">
+            {{ form.instance.content|default:'' }}
+        </textarea>
+        {% if form.content.errors %}
+            <div class="form-error">{{ form.content.errors.0 }}</div>
+        {% endif %}
+    </div>
 
                     <!-- 手动渲染is_published（但先排除表单自动渲染的该字段） -->
                     {% if 'is_published' in form.fields %}

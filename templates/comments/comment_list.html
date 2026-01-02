@@ -1,7 +1,8 @@
 {% load static %}
 <div class="card mb-4 shadow-sm">
     <div class="card-header bg-light">
-        <h5 class="mb-0">评论区 ({{ article.comments.filter(is_audited=True).count }})</h5>
+        <!-- 修复：使用视图传递的comment_count变量（核心） -->
+        <h5 class="mb-0">评论区 ({{ comment_count }})</h5>
     </div>
     <div class="card-body">
         <!-- 发布评论 -->
@@ -24,9 +25,9 @@
             <hr>
         {% endif %}
 
-        <!-- 评论列表 -->
+        <!-- 评论列表：修复模板过滤语法（去掉括号+参数，改用模板支持的写法） -->
         <div id="comment-list">
-            {% for comment in article.comments.filter(is_audited=True, parent=None).order_by('-created_at') %}
+            {% for comment in top_comments %}
                 {% include 'includes/comment_item.html' with comment=comment %}
             {% empty %}
                 <p class="text-muted text-center">暂无评论，快来抢沙发！</p>
