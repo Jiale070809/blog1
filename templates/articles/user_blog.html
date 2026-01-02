@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ blog_user.nickname|default:blog_user.username }}的博客{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ blog_user.nickname|default:blog_user.username }}的博客</h2>
+    <p class="text-muted">共发布 {{ page_obj.paginator.count }} 篇文章</p>
+
+    {% if articles %}
+        <div class="row">
+            {% for article in articles %}
+                <div class="col-md-8 mb-4">
+                    <div class="card {% if not article.is_published %}border-warning{% endif %}">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a>
+                                {% if not article.is_published %}
+                                    <span class="badge bg-warning">草稿</span>
+                                {% endif %}
+                            </h5>
+                            <p class="card-text text-muted">
+                                {{ article.created_at|date:"Y-m-d H:i" }}
+                            </p>
+                            <p class="card-text">{{ article.content|truncatechars:200 }}</p>
+                            <a href="{% url 'article_detail' article.pk %}" class="btn btn-sm btn-primary">查看全文</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <!-- 分页 -->
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a></li>
+                {% endif %}
+                <li class="page-item active"><a class="page-link" href="#">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</a></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% else %}
+        <div class="alert alert-info">该用户暂无文章</div>
+    {% endif %}
+</div>
+{% endblock %}

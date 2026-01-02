@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from articles.views import ArticleListView
+from articles.views import ArticleListView, UserArticleListView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,6 +28,7 @@ urlpatterns = [
     path('comments/', include('comments.urls')),  # 评论路由
     # path('accounts/', include('allauth.urls')),  # 第三方登录
     # path('search/', include('haystack.urls')),  # 搜索
+    path('blog/<str:username>/', UserArticleListView.as_view(), name='user_blog'),
 ]
 
 # 开发环境媒体文件访问
