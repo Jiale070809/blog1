@@ -30,12 +30,12 @@ INSTALLED_APPS = [
     'rest_framework',
     'django_redis',
     'widget_tweaks',
-    'allauth',
-    'allauth.account',      # 账号核心功能
-    'allauth.socialaccount',# 社交账号登录
-    # 注册微信/QQ登录提供商（自定义）
-    'users.providers.weixin',
-    'users.providers.qq',
+    # 'allauth',
+    # 'allauth.account',      # 账号核心功能
+    # 'allauth.socialaccount',# 社交账号登录
+    # # 注册微信/QQ登录提供商（自定义）
+    # 'users.providers.weixin',
+    # 'users.providers.qq',
     # 'haystack',
 
     # 自定义应用
@@ -107,7 +107,7 @@ CACHES = {
 AUTH_USER_MODEL = 'users.User'  # 自定义用户模型
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
-    'allauth.account.auth_backends.AuthenticationBackend',  # 第三方登录
+    # 'allauth.account.auth_backends.AuthenticationBackend',  # 第三方登录
 ]
 
 # allauth核心配置
@@ -122,28 +122,28 @@ ACCOUNT_SIGNUP_PASSWORD_ENTER_TWICE = True  # 注册时密码输入两次
 
 # 第三方登录配置
 SITE_ID = 1
-SOCIALACCOUNT_PROVIDERS = {
-    # 微信登录配置（需在微信开放平台申请应用）
-    'weixin': {
-        'APP': {
-            'client_id': os.getenv('WEIXIN_APP_ID'),       # 微信开放平台AppID
-            'secret': os.getenv('WEIXIN_APP_SECRET'),     # 微信开放平台AppSecret
-            'key': ''
-        },
-        'SCOPE': ['snsapi_login'],  # 微信扫码登录的scope
-        'AUTH_PARAMS': {'access_type': 'online'},
-    },
-    # QQ登录配置（需在QQ互联申请应用）
-    'qq': {
-        'APP': {
-            'client_id': os.getenv('QQ_APP_ID'),           # QQ互联AppID
-            'secret': os.getenv('QQ_APP_SECRET'),         # QQ互联AppSecret
-            'key': ''
-        },
-        'SCOPE': ['get_user_info'],
-        'AUTH_PARAMS': {'access_type': 'online'},
-    }
-}
+# SOCIALACCOUNT_PROVIDERS = {
+#     # 微信登录配置（需在微信开放平台申请应用）
+#     'weixin': {
+#         'APP': {
+#             'client_id': os.getenv('WEIXIN_APP_ID'),       # 微信开放平台AppID
+#             'secret': os.getenv('WEIXIN_APP_SECRET'),     # 微信开放平台AppSecret
+#             'key': ''
+#         },
+#         'SCOPE': ['snsapi_login'],  # 微信扫码登录的scope
+#         'AUTH_PARAMS': {'access_type': 'online'},
+#     },
+#     # QQ登录配置（需在QQ互联申请应用）
+#     'qq': {
+#         'APP': {
+#             'client_id': os.getenv('QQ_APP_ID'),           # QQ互联AppID
+#             'secret': os.getenv('QQ_APP_SECRET'),         # QQ互联AppSecret
+#             'key': ''
+#         },
+#         'SCOPE': ['get_user_info'],
+#         'AUTH_PARAMS': {'access_type': 'online'},
+#     }
+# }
 
 # 媒体文件配置
 MEDIA_URL = '/media/'
@@ -184,11 +184,11 @@ LOGOUT_REDIRECT_URL = '/'
 
 # 邮件配置（用于密码重置、通知）
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.qq.com')
-EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
+EMAIL_HOST = 'smtp.qq.com'  # 改用QQ邮箱（易配置）
+EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER','your-email@qq.com')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD','your-email-auth-code')
+EMAIL_HOST_USER = '3132759257@qq.com'  # 替换为实际邮箱
+EMAIL_HOST_PASSWORD = 'bkoqvihdhztbdefc'  # 替换为授权码（不是登录密码）
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 # 默认主键字段类型

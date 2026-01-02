@@ -1,62 +1,150 @@
 {% extends 'base.html' %}
 {% load widget_tweaks %}
-{% block title %}登录 - 我的博客{% endblock %}
+
+{% block title %}登录{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">用户登录</h4>
-            </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
-                    {% if form.errors %}
-                        <div class="alert alert-danger">
-                            用户名或密码错误，请重试。
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">邮箱登录</h3>
+                </div>
+                <div class="card-body">
+                    <form id="loginForm" method="post">
+                        {% csrf_token %}
+                        <!-- 邮箱 -->
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">邮箱</label>
+                            <input type="email" name="email" id="email" class="form-control" placeholder="请输入邮箱">
+                            {{ form.email|add_class:"form-control" }}
+                            {% if form.email.errors %}
+                                <div class="text-danger">{{ form.email.errors.0 }}</div>
+                            {% endif %}
                         </div>
-                    {% endif %}
-                    <div class="mb-3">
-                        <label for="{{ form.username.id_for_label }}" class="form-label">用户名/邮箱</label>
-                        {{ form.username|add_class:"form-control" }}
-                    </div>
-                    <div class="mb-3">
-                        <label for="{{ form.password.id_for_label }}" class="form-label">密码</label>
-                        {{ form.password|add_class:"form-control" }}
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="remember_me">
-                            <label class="form-check-label" for="remember_me">记住我</label>
+                        
+                        <!-- 登录方式切换 -->
+                        <div class="mb-3">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="login_type" id="pwdLogin" checked>
+                                <label class="form-check-label" for="pwdLogin">密码登录</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="login_type" id="codeLogin">
+                                <label class="form-check-label" for="codeLogin">验证码登录</label>
+                            </div>
                         </div>
-                        <a href="{% url 'users:password_reset' %}" class="text-decoration-none">忘记密码？</a>
+                        
+                        <!-- 密码登录区域 -->
+                        <div id="passwordArea" class="mb-3">
+                            <label for="{{ form.password.id_for_label }}" class="form-label">密码</label>
+                            {{ form.password|add_class:"form-control" }}
+                            {% if form.password.errors %}
+                                <div class="text-danger">{{ form.password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 验证码登录区域（默认隐藏） -->
+                        <div id="codeArea" class="mb-3 d-none">
+                            <div class="input-group">
+                                <input type="text" name="code" class="form-control" placeholder="请输入验证码">
+                                <button type="button" class="btn btn-outline-secondary" id="sendCodeBtn">发送验证码</button>
+                            </div>
+                            {% if form.code.errors %}
+                                <div class="text-danger">{{ form.code.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 全局错误 -->
+                        {% if form.non_field_errors %}
+                            <div class="text-danger mb-3">{{ form.non_field_errors.0 }}</div>
+                        {% endif %}
+                        
+                        <button type="submit" class="btn btn-primary w-100">登录</button>
+                    </form>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{% url 'users:register' %}">还没有账号？注册</a> | 
+                        <a href="#">忘记密码？</a>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">登录</button>
-                </form>
-                <hr>
-{#                <div class="text-center">#}
-{#                    <p>第三方登录</p>#}
-{#                    <a href="{% url 'socialaccount_login' 'github' %}" class="btn btn-dark me-2">#}
-{#                        <i class="bi bi-github"></i> GitHub登录#}
-{#                    </a>#}
-{#                    <a href="{% url 'socialaccount_login' 'google' %}" class="btn btn-danger">#}
-{#                        <i class="bi bi-google"></i> Google登录#}
-{#                    </a>#}
-{#                </div>#}
-                <div class="text-center mt-3">
-                    <p>还没有账号？<a href="{% url 'users:register' %}" class="text-primary">立即注册</a></p>
                 </div>
             </div>
         </div>
     </div>
 </div>
-{% endblock %}
 
-{% block extra_css %}
-<style>
-    .form-control {
-        border-radius: 0.375rem;
+<!-- JS切换登录方式 + 发送验证码 -->
+<script>
+// 切换登录方式
+const pwdLogin = document.getElementById('pwdLogin');
+const codeLogin = document.getElementById('codeLogin');
+const passwordArea = document.getElementById('passwordArea');
+const codeArea = document.getElementById('codeArea');
+
+pwdLogin.addEventListener('change', function() {
+    passwordArea.classList.remove('d-none');
+    codeArea.classList.add('d-none');
+    // 清空验证码
+    document.querySelector('input[name="code"]').value = '';
+});
+
+codeLogin.addEventListener('change', function() {
+    passwordArea.classList.add('d-none');
+    codeArea.classList.remove('d-none');
+    // 清空密码
+    document.querySelector('input[name="password"]').value = '';
+});
+
+// 发送验证码
+const sendCodeBtn = document.getElementById('sendCodeBtn');
+sendCodeBtn.addEventListener('click', function() {
+    const email = document.querySelector('input[name="email"]').value;
+    if (!email) {
+        alert('请先填写邮箱！');
+        return;
     }
-</style>
+    
+    // 禁用按钮，防止重复点击
+    sendCodeBtn.disabled = true;
+    sendCodeBtn.innerText = '发送中...';
+    
+    // AJAX发送验证码
+    fetch("{% url 'users:send_code' %}", {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `email=${email}&is_register=false`
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.msg);
+        if (data.status === 'success') {
+            // 倒计时60秒
+            let count = 60;
+            sendCodeBtn.innerText = `重新发送(${count})`;
+            const timer = setInterval(() => {
+                count--;
+                sendCodeBtn.innerText = `重新发送(${count})`;
+                if (count <= 0) {
+                    clearInterval(timer);
+                    sendCodeBtn.disabled = false;
+                    sendCodeBtn.innerText = '发送验证码';
+                }
+            }, 1000);
+        } else {
+            sendCodeBtn.disabled = false;
+            sendCodeBtn.innerText = '发送验证码';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        sendCodeBtn.disabled = false;
+        sendCodeBtn.innerText = '发送验证码';
+        alert('发送失败，请稍后重试！');
+    });
+});
+</script>
 {% endblock %}

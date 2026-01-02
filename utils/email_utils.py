@@ -1,4 +1,4 @@
-from django.core.mail import EmailMultiAlternatives
+from django.core.mail import EmailMultiAlternatives, send_mail
 from django.conf import settings
 from django.utils.html import strip_tags
 
@@ -29,3 +29,16 @@ def send_password_reset_email(to_email, reset_url):
     <p>该链接有效期为1小时，若未请求重置，请忽略此邮件。</p>
     """
     return send_notification_email(to_email, subject, html_content)
+
+def send_verify_code_email(email, code):
+    """发送邮箱验证码"""
+    subject = '【我的博客】验证码'
+    message = f'你的验证码是：{code}，有效期5分钟，请妥善保管，切勿泄露给他人！'
+    from_email = settings.DEFAULT_FROM_EMAIL
+    recipient_list = [email]
+    try:
+        send_mail(subject, message, from_email, recipient_list)
+        return True
+    except Exception as e:
+        print(f'发送验证码失败：{e}')
+        return False
