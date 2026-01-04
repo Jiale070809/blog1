@@ -32,4 +32,5 @@ urlpatterns = [
     path('<int:pk>/like/', views.article_like_view, name='like'),
     # 图片上传
     path('upload/image/', views.upload_image_view, name='upload_image'),
+    path('search/', views.article_search_view, name='search'),
 ]

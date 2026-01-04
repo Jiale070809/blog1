@@ -1,37 +1,119 @@
 {% load static %}
 <div class="card mb-4 shadow-sm">
     <div class="card-header bg-light">
-        <!-- 修复：使用视图传递的comment_count变量（核心） -->
         <h5 class="mb-0">评论区 ({{ comment_count }})</h5>
     </div>
     <div class="card-body">
-        <!-- 发布评论 -->
+        <!-- 发布评论表单（核心：确保parent_id隐藏域存在） -->
         {% if user.is_authenticated %}
             <form id="comment-form" method="post" action="{% url 'comments:create' article.id %}">
                 {% csrf_token %}
+                <!-- 父评论ID隐藏域（关键：存储回复的目标评论ID） -->
+                <input type="hidden" name="parent_id" id="parent_id" value="">
+                
                 <div class="mb-3">
                     <label for="content" class="form-label">发表评论</label>
-                    <textarea class="form-control" id="content" name="content" rows="3" required></textarea>
-                    <input type="hidden" name="parent_id" id="parent_id" value="">
+                    <textarea class="form-control" id="content" name="content" rows="3" required placeholder="发表评论..."></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">提交评论</button>
-                <button type="button" class="btn btn-secondary" id="cancel-reply" style="display: none;">取消回复</button>
+                
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">提交评论</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-reply" style="display: none;">取消回复</button>
+                </div>
             </form>
             <hr>
         {% else %}
             <div class="alert alert-info">
-                <a href="{% url 'users:login' %}">登录</a>后可发表评论
+                <a href="{% url 'users:login' %}?next={{ request.path }}">登录</a>后可发表评论
             </div>
             <hr>
         {% endif %}
 
-        <!-- 评论列表：修复模板过滤语法（去掉括号+参数，改用模板支持的写法） -->
+        <!-- 评论列表 -->
         <div id="comment-list">
-            {% for comment in top_comments %}
-                {% include 'includes/comment_item.html' with comment=comment %}
+            {% for item in comments_with_children %}
+                <!-- 顶级评论 -->
+                <div class="comment-parent mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0 text-primary">{{ item.parent.user.username }}</h6>
+                                <small class="text-muted">{{ item.parent.created_at|date:"Y-m-d H:i" }}</small>
+                            </div>
+                            <p class="mt-2">{{ item.parent.content }}</p>
+                            <!-- 回复按钮：绑定data-parent-id -->
+                            <button class="btn btn-sm btn-outline-primary reply-btn" 
+                                    data-parent-id="{{ item.parent.id }}"
+                                    data-username="{{ item.parent.user.username }}">
+                                回复 {{ item.parent.user.username }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 子评论 -->
+                    {% for child in item.children %}
+                        <div class="card ms-5 mt-2">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0 text-secondary">{{ child.user.username }}</h6>
+                                    <small class="text-muted">{{ child.created_at|date:"Y-m-d H:i" }}</small>
+                                </div>
+                                <p class="mt-2">{{ child.content }}</p>
+                                <button class="btn btn-sm btn-outline-primary reply-btn" 
+                                        data-parent-id="{{ child.id }}"
+                                        data-username="{{ child.user.username }}">
+                                    回复 {{ child.user.username }}
+                                </button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
             {% empty %}
-                <p class="text-muted text-center">暂无评论，快来抢沙发！</p>
+                <p class="text-muted text-center py-3">暂无评论，快来抢沙发！</p>
             {% endfor %}
         </div>
     </div>
 </div>
+
+<!-- 必须先加载jQuery，再写回复逻辑 -->
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+$(document).ready(function() {
+    // 1. 回复按钮点击事件
+    $('.reply-btn').click(function() {
+        // 获取父评论ID和被回复人用户名
+        var parentId = $(this).data('parent-id');
+        var username = $(this).data('username');
+        
+        // 填充父评论ID到隐藏域
+        $('#parent_id').val(parentId);
+        
+        // 显示取消回复按钮，修改输入框提示
+        $('#cancel-reply').show();
+        $('#content').attr('placeholder', '回复 @' + username + '：').focus();
+        
+        // 滚动到评论输入框（优化体验）
+        $('html, body').animate({
+            scrollTop: $('#comment-form').offset().top - 100
+        }, 300);
+    });
+
+    // 2. 取消回复按钮点击事件
+    $('#cancel-reply').click(function() {
+        // 清空父评论ID，隐藏取消按钮，恢复输入框提示
+        $('#parent_id').val('');
+        $(this).hide();
+        $('#content').attr('placeholder', '发表评论...').val('');
+    });
+
+    // 3. 提交表单后重置（可选）
+    $('#comment-form').submit(function() {
+        // 提交后恢复默认状态（避免刷新后仍显示回复提示）
+        setTimeout(function() {
+            $('#parent_id').val('');
+            $('#cancel-reply').hide();
+            $('#content').attr('placeholder', '发表评论...');
+        }, 100);
+    });
+});
+</script>

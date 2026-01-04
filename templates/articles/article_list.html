@@ -2,15 +2,28 @@
 {% load static %}
 
 {% block title %}
-    {% if is_draft %}草稿箱{% elif current_category %}{{ current_category.name }}{% elif current_tag %}{{ current_tag.name }}{% else %}首页{% endif %} - {{ user.blog_setting.title }}
+    {% if search_mode %}搜索结果{% elif is_draft %}草稿箱{% elif current_category %}{{ current_category.name }}{% elif current_tag %}{{ current_tag.name }}{% else %}首页{% endif %} - {{ user.blog_setting.title|default:"我的博客" }}
 {% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col-md-8">
+        <!-- 页面标题（适配搜索模式） -->
         <h2 class="mb-4">
-            {% if is_draft %}我的草稿{% elif current_category %}{{ current_category.name }}分类文章{% elif current_tag %}{{ current_tag.name }}标签文章{% else %}最新文章{% endif %}
+            {% if search_mode %}
+                搜索结果
+            {% elif is_draft %}
+                我的草稿
+            {% elif current_category %}
+                {{ current_category.name }}分类文章
+            {% elif current_tag %}
+                {{ current_tag.name }}标签文章
+            {% else %}
+                最新文章
+            {% endif %}
         </h2>
+
+        <!-- 文章列表 -->
         {% if articles %}
             {% for article in articles %}
                 <div class="card mb-4 shadow-sm">
@@ -25,6 +38,9 @@
                             <span>发布时间：{{ article.created_at|date:"Y-m-d H:i" }}</span> |
                             <span>阅读量：{{ article.view_count }}</span> |
                             <span>点赞数：{{ article.like_count }}</span>
+                            {% if is_draft %}
+                                <span class="badge bg-warning ms-2">草稿</span>
+                            {% endif %}
                         </div>
                         <div class="mb-3">
                             <span class="badge bg-secondary">{{ article.category.name|default:"未分类" }}</span>
@@ -44,14 +60,28 @@
                 </div>
             {% endfor %}
         {% else %}
-            <div class="alert alert-info">暂无文章</div>
+            <!-- 空状态适配（区分搜索无结果/普通无文章） -->
+            <div class="alert alert-info">
+                {% if search_mode %}
+                    未找到符合条件的文章，可尝试调整搜索关键词或筛选条件
+                {% elif is_draft %}
+                    暂无草稿文章
+                {% elif current_category %}
+                    {{ current_category.name }}分类下暂无文章
+                {% elif current_tag %}
+                    {{ current_tag.name }}标签下暂无文章
+                {% else %}
+                    暂无文章
+                {% endif %}
+            </div>
         {% endif %}
 
-        <!-- 分页 -->
+        <!-- 分页（保留原有分页） -->
         {% include 'includes/pagination.html' %}
     </div>
 
     <div class="col-md-4">
+        <!-- 文章管理卡片（保留） -->
         <div class="card mb-4 shadow-sm">
             <div class="card-header bg-light">
                 <h5 class="mb-0">文章管理</h5>
@@ -63,20 +93,65 @@
             </div>
         </div>
 
-        <div class="card shadow-sm">
+        <!-- 热门标签卡片（优化：支持点击筛选） -->
+        <div class="card shadow-sm mb-4">
             <div class="card-header bg-light">
                 <h5 class="mb-0">热门标签</h5>
             </div>
             <div class="card-body">
                 {% if user.tags.all %}
                     {% for tag in user.tags.all %}
-                        <a href="{% url 'articles:tag_filter' tag.pk %}" class="badge bg-primary m-1">{{ tag.name }}</a>
+                        <a href="{% url 'articles:tag_filter' tag.pk %}" class="badge bg-primary m-1">
+                            {{ tag.name }} <span class="badge bg-light text-dark">{{ tag.articles.count }}</span>
+                        </a>
                     {% endfor %}
                 {% else %}
                     <p class="text-muted">暂无标签</p>
                 {% endif %}
             </div>
         </div>
+
+        <!-- 新增：分类筛选卡片（适配搜索功能） -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">文章分类</h5>
+            </div>
+            <div class="card-body">
+                {% if user.categories.all %}
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="{% url 'articles:list' %}" class="text-decoration-none {% if not current_category %}text-primary fw-bold{% endif %}">
+                                所有分类
+                            </a>
+                            <span class="badge bg-secondary rounded-pill">{{ user.articles.count }}</span>
+                        </li>
+                        {% for cate in user.categories.all %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{% url 'articles:category_filter' cate.pk %}" class="text-decoration-none {% if current_category.id == cate.id %}text-primary fw-bold{% endif %}">
+                                    {{ cate.name }}
+                                </a>
+                                <span class="badge bg-secondary rounded-pill">{{ cate.articles.count }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">暂无分类</p>
+                {% endif %}
+            </div>
+        </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<!-- 分类/标签筛选样式优化 -->
+<style>
+    .list-group-item a:hover {
+        color: #0d6efd;
+        text-decoration: underline;
+    }
+    .badge.bg-primary .badge {
+        font-size: 0.7em;
+    }
+</style>
 {% endblock %}

@@ -18,6 +18,27 @@
     <!-- 自定义CSS -->
     <link rel="stylesheet" href="/static/css/base.css">
     {% block extra_css %}{% endblock %}
+    <!-- 搜索样式优化 -->
+    <style>
+        /* 响应式搜索框，移动端折叠 */
+        .search-container {
+            width: 100%;
+            max-width: 500px;
+        }
+        @media (max-width: 768px) {
+            .search-container {
+                margin-top: 10px;
+                max-width: 100%;
+            }
+            .search-category-tag {
+                flex-wrap: wrap;
+            }
+            .search-category-tag .form-select {
+                flex: 1 1 100px;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
 </head>
 <body>
     <!-- 导航栏 -->
@@ -61,11 +82,51 @@
                         </li>
                     {% endif %}
                 </ul>
-                <!-- 搜索框 -->
-{#                <form class="d-flex ms-3" action="{% url 'haystack_search' %}" method="get">#}
-                    <input class="form-control me-2" type="search" name="q" placeholder="搜索文章" aria-label="Search">
-                    <button class="btn btn-outline-light" type="submit">搜索</button>
+                
+                <!-- 增强版搜索框（支持关键词+分类+标签） -->
+                {% if user.is_authenticated %}
+                <form class="d-flex flex-wrap ms-3 search-container" action="{% url 'articles:search' %}" method="get">
+                    <!-- 关键词输入 -->
+                    <input class="form-control me-2 flex-grow-1" type="search" name="keyword" 
+                           placeholder="搜索标题/内容/分类/标签..." aria-label="Search"
+                           value="{{ keyword|default:'' }}">
+                    
+                    <!-- 分类筛选（仅登录用户显示） -->
+                    <div class="search-category-tag d-flex me-2">
+                        <select name="category" class="form-select me-2" style="width: auto;">
+                            <option value="">所有分类</option>
+                            {% for cate in user.categories.all %}
+                                <option value="{{ cate.id }}" {% if current_category == cate.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ cate.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        
+                        <!-- 标签筛选（仅登录用户显示） -->
+                        <select name="tag" class="form-select" style="width: auto;">
+                            <option value="">所有标签</option>
+                            {% for tag in user.tags.all %}
+                                <option value="{{ tag.id }}" {% if current_tag == tag.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ tag.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- 搜索按钮 -->
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="fas fa-search"></i> 搜索
+                    </button>
                 </form>
+                {% else %}
+                <!-- 未登录用户仅显示简单搜索框（跳转到登录页） -->
+                <form class="d-flex ms-3" action="{% url 'users:login' %}" method="get">
+                    <input class="form-control me-2" type="search" placeholder="登录后可搜索" aria-label="Search" disabled>
+                    <button class="btn btn-outline-light" type="submit" disabled>
+                        <i class="fas fa-search"></i> 搜索
+                    </button>
+                </form>
+                {% endif %}
             </div>
         </div>
     </nav>
@@ -81,6 +142,28 @@
             {% endfor %}
         </div>
     {% endif %}
+
+    <!-- 搜索结果提示（全局可用） -->
+    {% if search_mode %}
+    <div class="container mt-3">
+        <div class="alert alert-info mb-3">
+            {% if keyword %}
+                搜索关键词：<strong>{{ keyword }}</strong>
+            {% else %}
+                全部文章
+            {% endif %}
+            {% if current_category %}
+                {# 修复：直接通过current_category获取名称，无需过滤器 #}
+                | 分类：<strong>{{ current_category.name }}</strong>
+            {% endif %}
+            {% if current_tag %}
+                {# 修复：直接通过current_tag获取名称，无需过滤器 #}
+                | 标签：<strong>{{ current_tag.name }}</strong>
+            {% endif %}
+            | 共找到 <strong>{{ articles|length }}</strong> 篇文章
+        </div>
+    </div>
+{% endif %}
 
     <!-- 内容区域 -->
     <div class="container mt-4 mb-5">
