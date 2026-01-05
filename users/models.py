@@ -44,7 +44,7 @@ class EmailVerifyCode(models.Model):
 class BlogSetting(models.Model):
     """博客个性化设置"""
     user = models.OneToOneField(User, on_delete=models.CASCADE, verbose_name=_('用户'), related_name='blog_setting')
-    title = models.CharField(verbose_name=_('博客标题'), max_length=100, default='我的博客')
+    blog_title = models.CharField(verbose_name=_('博客标题'), max_length=100, default='我的博客')
     description = models.TextField(verbose_name=_('博客描述'), null=True, blank=True, max_length=500)
     background = models.ImageField(upload_to='blog_background/', verbose_name=_('背景图片'), null=True, blank=True)
     theme = models.CharField(verbose_name=_('主题'), max_length=50, default='default', choices=[

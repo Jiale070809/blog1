@@ -23,7 +23,7 @@
                                 <div class="text-danger">{{ form.email.errors.0 }}</div>
                             {% endif %}
                         </div>
-                        
+
                         <!-- 登录方式切换 -->
                         <div class="mb-3">
                             <div class="form-check form-check-inline">
@@ -35,7 +35,7 @@
                                 <label class="form-check-label" for="codeLogin">验证码登录</label>
                             </div>
                         </div>
-                        
+
                         <!-- 密码登录区域 -->
                         <div id="passwordArea" class="mb-3">
                             <label for="{{ form.password.id_for_label }}" class="form-label">密码</label>
@@ -44,7 +44,7 @@
                                 <div class="text-danger">{{ form.password.errors.0 }}</div>
                             {% endif %}
                         </div>
-                        
+
                         <!-- 验证码登录区域（默认隐藏） -->
                         <div id="codeArea" class="mb-3 d-none">
                             <div class="input-group">
@@ -55,17 +55,17 @@
                                 <div class="text-danger">{{ form.code.errors.0 }}</div>
                             {% endif %}
                         </div>
-                        
+
                         <!-- 全局错误 -->
                         {% if form.non_field_errors %}
                             <div class="text-danger mb-3">{{ form.non_field_errors.0 }}</div>
                         {% endif %}
-                        
+
                         <button type="submit" class="btn btn-primary w-100">登录</button>
                     </form>
-                    
+
                     <div class="text-center mt-3">
-                        <a href="{% url 'users:register' %}">还没有账号？注册</a> | 
+                        <a href="{% url 'users:register' %}">还没有账号？注册</a> |
                         <a href="#">忘记密码？</a>
                     </div>
                 </div>
@@ -104,11 +104,11 @@ sendCodeBtn.addEventListener('click', function() {
         alert('请先填写邮箱！');
         return;
     }
-    
+
     // 禁用按钮，防止重复点击
     sendCodeBtn.disabled = true;
     sendCodeBtn.innerText = '发送中...';
-    
+
     // AJAX发送验证码
     fetch("{% url 'users:send_code' %}", {
         method: 'POST',

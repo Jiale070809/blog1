@@ -22,7 +22,7 @@
                                 <div class="text-danger">{{ form.email.errors.0 }}</div>
                             {% endif %}
                         </div>
-                        
+
                         <!-- 验证码 -->
                         <div class="mb-3">
                             <div class="input-group">
@@ -33,13 +33,13 @@
                                 <div class="text-danger">{{ form.code.errors.0 }}</div>
                             {% endif %}
                         </div>
-                        
+
                         <!-- 昵称 -->
                         <div class="mb-3">
                             <label for="{{ form.nickname.id_for_label }}" class="form-label">昵称（可选）</label>
                             {{ form.nickname|add_class:"form-control" }}
                         </div>
-                        
+
                         <!-- 密码 -->
                         <div class="mb-3">
                             <label for="{{ form.password1.id_for_label }}" class="form-label">密码</label>
@@ -49,7 +49,7 @@
                                 <div class="text-danger">{{ form.password1.errors.0 }}</div>
                             {% endif %}
                         </div>
-                        
+
                         <!-- 确认密码 -->
                         <div class="mb-3">
                             <label for="{{ form.password2.id_for_label }}" class="form-label">确认密码</label>
@@ -58,15 +58,15 @@
                                 <div class="text-danger">{{ form.password2.errors.0 }}</div>
                             {% endif %}
                         </div>
-                        
+
                         <!-- 全局错误 -->
                         {% if form.non_field_errors %}
                             <div class="text-danger mb-3">{{ form.non_field_errors.0 }}</div>
                         {% endif %}
-                        
+
                         <button type="submit" class="btn btn-primary w-100">注册</button>
                     </form>
-                    
+
                     <div class="text-center mt-3">
                         <a href="{% url 'users:login' %}">已有账号？登录</a>
                     </div>
@@ -86,10 +86,10 @@ sendCodeBtn.addEventListener('click', function() {
         alert('请先填写邮箱！');
         return;
     }
-    
+
     sendCodeBtn.disabled = true;
     sendCodeBtn.innerText = '发送中...';
-    
+
     fetch("{% url 'users:send_code' %}", {
         method: 'POST',
         headers: {
